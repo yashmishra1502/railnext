@@ -19,8 +19,20 @@ label,.time,input[type=date]{font-family:Inter,system-ui,sans-serif}
 .cost{font-family:Manrope,system-ui,sans-serif;font-weight:800}
 @media(max-width:950px){.route strong{font-size:17px}}
 @media(max-width:650px){#src,#dst{font-size:15px}#titleText.journey{font-size:22px}}
+
+.navTools{display:flex;gap:8px;align-items:center}
+#typeBtn{padding:10px 14px}
+#typeBox{max-height:88vh;overflow:auto}
+#typeList{display:grid;gap:7px;margin-top:16px}
+#typeList button{border:1px solid #d8e1eb;border-radius:12px;padding:10px 13px;text-align:left;display:flex;align-items:center;justify-content:space-between;font-size:16px}
+#typeList button[aria-pressed=true]{background:#fff4ec;border-color:#f57834;color:#a43a08}
+#typeList button[aria-pressed=true]:after{content:'✓'}
+body.single :is(nav,main,#box),body.single :is(nav,main,#box) *{font-family:var(--typeface),system-ui,sans-serif!important}
+@media(max-width:850px){nav .desktop{display:none}}
+@media(max-width:650px){#typeBtn{padding:8px 10px}#typeBtn span{display:none}nav.wrap{gap:4px}.navTools{gap:5px}.navTools .outline{font-size:13px;padding:8px}.brand{font-size:20px}.logo{margin-right:6px}}
 </style>
-<nav class=wrap><div class=brand><span class=logo>R</span>Rail<b>Next</b></div><div class="row desktop"><button onclick="home()">Find trains</button><button onclick="popular()">Popular routes</button><button onclick="help()">Help</button></div><button class=outline onclick="trips()">My trips ↗</button></nav>
+<nav class=wrap><div class=brand><span class=logo>R</span>Rail<b>Next</b></div><div class="row desktop"><button onclick="home()">Find trains</button><button onclick="popular()">Popular routes</button><button onclick="help()">Help</button></div><div class=navTools><button class=outline id=typeBtn aria-label="Choose font" aria-haspopup="dialog">Aa<span> Fonts</span></button><button class=outline onclick="trips()">My trips ↗</button></div></nav>
+<dialog id="typeBox" aria-labelledby="typeHeading"><div class=row><h2 id=typeHeading>Choose a font</h2><button aria-label="Close" onclick="this.closest('dialog').close()">✕</button></div><div id=typeList></div></dialog>
 <header><div class=wrap><div class=eyebrow>INDIA BY RAIL</div><h1>Every journey<br>starts <i>here.</i></h1></div></header>
 <main class=wrap><div class=panel id=panel><div class=tabs><button class=active onclick="home()">Find trains</button><button onclick="schedule()">Train schedule</button><button onclick="trips()">Saved trips</button></div>
 <form id=plan><div class=fields><label>From<input id=src list=cities required autocomplete=off value="New Delhi"><span id=sc></span></label><button type=button id=swap aria-label="Swap stations">⇄</button><label>To<input id=dst list=cities required autocomplete=off value="Mumbai"><span id=dc></span></label><label>Departure<input type=date id=when required><span id=weekday></span></label><label>Travel class<select id=cls><option>Sleeper</option><option selected>AC 3 Tier</option><option>AC 2 Tier</option><option>First AC</option></select><span>General quota</span></label></div><datalist id=cities></datalist>
@@ -69,4 +81,21 @@ el.querySelector('button').onclick=()=>{let summary=a+' → '+b+'\n'+t.name+' ·
 sorter.onchange=draw;draw();section.scrollIntoView({block:'start'})}
 function schedule(){search(true)}
 plan.onsubmit=e=>{e.preventDefault();search()};
+
+const fonts=['Plus Jakarta Sans','Poppins','Inter','Manrope','Outfit','DM Sans','Mixed typography'];
+const chooser=document.getElementById('typeBox'),listFonts=document.getElementById('typeList');
+document.getElementById('typeBtn').onclick=()=>chooser.showModal();
+function setTypeface(i){
+ const mixed=i===6;
+ if(!mixed&&!document.getElementById('face-'+i)){
+ const link=document.createElement('link');link.id='face-'+i;link.rel='stylesheet';
+ link.href='https://fonts.googleapis.com/css2?family='+fonts[i].replaceAll(' ','+')+':wght@400;500;600;700;800&display=swap';document.head.append(link)}
+ document.body.style.setProperty('--typeface','"'+fonts[i]+'"');
+ document.body.classList.toggle('single',!mixed);
+ Array.from(listFonts.children).forEach((button,n)=>button.setAttribute('aria-pressed',String(n===i)));
+ try{localStorage.setItem('railnext-font',String(i))}catch{}
+}
+fonts.forEach((name,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+name+(i===6?' · Default':'');b.onclick=()=>{setTypeface(i);chooser.close()};listFonts.append(b)});
+let initialFace=6;try{let pref=localStorage.getItem('railnext-font');if(pref!==null&&/^[0-6]$/.test(pref))initialFace=Number(pref)}catch{}
+setTypeface(initialFace);
 </script></html>
