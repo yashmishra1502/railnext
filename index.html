@@ -77,6 +77,18 @@ body.dark{color-scheme:dark;background:#091421;color:#edf5ff}
 #links button:hover{background:#ee782512}
 @media(max-width:650px){nav .navTools button:nth-child(2){display:block}.tabs{flex-wrap:wrap;gap:6px}.tabs button{padding:10px 2px}}
 @media(prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
+
+.journeyControls,.filters,.railLine{margin-top:20px}
+.journeyControls button:disabled{opacity:.45;cursor:default}
+.filters label{background:#ffffff0d}
+.filters input,.filters select{width:100%}
+.trainNumber{background:#ff772326;color:#ab4309;padding:5px 10px;border-radius:8px}
+.dark .trainNumber{color:#ffb480}
+.railLine{display:grid;grid-template-columns:1fr 28% 1fr;align-items:center;gap:8px;overflow-wrap:anywhere;font-size:14px}
+.railLine strong{font-size:22px;font-variant-numeric:tabular-nums}
+.railLine span{text-align:center;border-bottom:2px dotted #91a9b9;padding-bottom:5px}
+.railLine div:last-child{text-align:right}
+@media(max-width:650px){.railLine strong{font-size:17px}.journeyControls .pill{font-size:12px;padding:8px}.filters label{min-width:100%}}
 </style>
 <nav class=wrap><div class=navTools><button class=menuKey onclick="account()" aria-label="Open navigation" aria-controls="drawer">☰</button><div class=brand><span class=logo>R</span>Rail<b>Next</b></div></div><div class="row desktop"><button onclick="goHome()">Find trains</button><button onclick="goHome(true)">Popular routes</button><button onclick="station()">Stations</button></div><div class=navTools><button class=outline onclick="trips()">My trips</button></div></nav>
 <dialog id=drawer aria-label="RailNext navigation"><div class=row><div class=brand><span class=logo>R</span>Rail<b>Next</b></div><button onclick="this.closest('dialog').close()" aria-label="Close navigation">✕</button></div><div id=links></div></dialog><header><div class=wrap><div class=eyebrow>INDIA BY RAIL</div><h1>Every journey<br>starts <i>here.</i></h1></div></header>
@@ -87,6 +99,7 @@ body.dark{color-scheme:dark;background:#091421;color:#edf5ff}
 </div><div id=page hidden></div><footer>RailNext · Independent design demo. RailRadar supplies timetable searches. Booking, fares, PNR and tracking are simulated. No real reservations or payments. Unaffiliated with IRCTC and Indian Railways.</footer></main>
 <div id=bar></div><dialog id=box><div class=row><h2 id=heading></h2><button onclick="box.close()" aria-label=Close>✕</button></div><div id=bodyText></div></dialog>
 <script>
+const when=document.getElementById("when");
 const citiesMap={'New Delhi':'NDLS',Mumbai:'MMCT',Gorakhpur:'GKP',Lucknow:'LKO',Deoria:'DEOS',Varanasi:'BSB',Jaipur:'JP',Bengaluru:'SBC',Chennai:'MAS',Kolkata:'HWH',Patna:'PNBE',Agra:'AGC'};
 const names=Object.keys(citiesMap), routes=[[0,1,960,640,'Western'],[2,3,275,210,'Gomti'],[7,8,330,245,'Southern'],[4,0,810,510,'Purvanchal'],[0,6,270,200,'Pink City'],[2,5,305,190,'Kashi'],[4,2,65,95,'Saryu'],[0,2,760,480,'Northern'],[9,10,450,310,'Eastern'],[0,11,135,125,'Yamuna'],[4,3,345,255,'Awadh'],[3,0,430,285,'Capital']];
 const date=n=>new Date(Date.now()+19800000+n*86400000).toISOString().slice(0,10);
@@ -122,9 +135,9 @@ const opts=(arr,i=0)=>arr.map((v,k)=>'<option value="'+k+'" '+(k===i?'selected':
 const classes=Array.from(cls.options,o=>o.text),ratios=[1,2.2,3,4.8];
 function message(v){alerts.unshift(v);alerts=alerts.slice(0,20);write('alerts',alerts)}
 function view(html){epoch++;box.close();landing.hidden=true;document.querySelector('header').hidden=true;page.hidden=false;page.innerHTML=html;window.scrollTo(0,0)}
-function goHome(all=false){epoch++;box.close();page.hidden=true;landing.hidden=false;document.querySelector('header').hidden=false;showRoutes(all);paint();if(all)section.scrollIntoView();else window.scrollTo(0,0)}
+function goHome(all=false){epoch++;box.close();page.hidden=true;landing.hidden=false;document.querySelector('header').hidden=false;showRoutes(all);paint();chooseMode(realMode);if(all)section.scrollIntoView();else window.scrollTo(0,0)}
 function paint(){
-$('quick').innerHTML='<div class=tools>'+[['◎',L('PNR status','पीएनआर स्थिति'),'pnr()'],['⌖',L('Demo tracking','डेमो ट्रैकिंग'),'search(2)'],['▤',L('Timetable','समय सारणी'),'schedule()'],['▦',L('Demo seats','डेमो सीट'),'search(0)'],['₹',L('Demo fares','डेमो किराया'),'search(3)'],['✦',L('Trip planner','यात्रा सुझाव'),'planner()']].map(([ic,label,fn])=>btn('<b>'+ic+'</b>'+label,fn,'')).join('')+'</div>';
+$('quick').innerHTML='<div class=tools>'+[['◎',L('Demo PNR','डेमो पीएनआर'),'pnr()'],['⌖',L('Demo tracking','डेमो ट्रैकिंग'),'search(2)'],['▤',L('Timetable','समय सारणी'),'schedule()'],['▦',L('Demo seats','डेमो सीट'),'search(0)'],['₹',L('Demo fares','डेमो किराया'),'search(3)'],['✦',L('Trip planner','यात्रा सुझाव'),'planner()']].map(([ic,label,fn])=>btn('<b>'+ic+'</b>'+label,fn,'')).join('')+'</div>';
 $('historyList').innerHTML=recent.length?'<small>'+L('Recent','हाल ही में')+'</small>'+recent.map((r,i)=>btn(citiesMap[r.a]+' → '+citiesMap[r.b],'repeatRoute('+i+')')).join('')+btn('Clear','recent=[];write(&quot;recent&quot;,recent);paint()'):'';
 $('bar').innerHTML=[['Home','होम','goHome()'],['Stations','स्टेशन','station()'],['Trips','यात्राएँ','trips()'],['Alerts','सूचनाएँ','inbox()'],['Menu','मेन्यू','account()']].map(([a,b,c])=>btn(L(a,b),c,'')).join('');
 if(hindi){document.documentElement.lang='hi';document.querySelectorAll('.fields label').forEach((el,i)=>el.firstChild.nodeValue=['प्रस्थान','गंतव्य','यात्रा की तारीख','श्रेणी'][i]);document.querySelectorAll('.tabs button').forEach((el,i)=>el.textContent=['RailRadar','डेमो ट्रेन','समय सारणी','मेरी यात्राएँ'][i]);plan.querySelector('.go').textContent=realMode?"समय सारणी खोजें →":"डेमो ट्रेन खोजें →";plan.querySelectorAll('.chip')[0].textContent='आज';plan.querySelectorAll('.chip')[1].textContent='कल';titleText.textContent='लोकप्रिय मार्ग'}
@@ -249,22 +262,39 @@ function chooseMode(real){
  $('swap').style.left=real&&window.innerWidth>950?'33%':'';
  plan.querySelector('small').textContent=real?'RailRadar · Timetable only':'Demo schedules & fares';
  plan.querySelector('.go').textContent=real?L('Search timetable →','समय सारणी खोजें →'):L('Search demo trains →','डेमो ट्रेन खोजें →');
- notice.textContent=real?L('Use a city from the list or enter station codes. All classes.','सूची से शहर चुनें या स्टेशन कोड डालें। सभी श्रेणियाँ।'):'';
+ notice.style.color="inherit";notice.textContent=real?L('Use a city from the list or enter station codes. All classes.','सूची से शहर चुनें या स्टेशन कोड डालें। सभी श्रेणियाँ।'):'';
+}
+function moveDay(step){
+ const next=new Date(Date.parse(when.value)+step*86400000).toISOString().slice(0,10);
+ if(next<date(0))return;
+ when.value=next;sync();railSearch()
 }
 async function railSearch(){
  const code=v=>citiesMap[match(v)]||v.trim().toUpperCase();
  const from=code(src.value),to=code(dst.value),day=when.value;
+ if(!day||day<date(0)){notice.textContent='Choose today or a future date.';return}
  if(from===to||![from,to].every(x=>/^[A-Z0-9]{1,10}$/.test(x))){notice.textContent='Enter two different station codes.';return}
- view('<div class=loading></div>');let id=epoch;
+ view('<p role=status>Checking RailRadar…</p><div class=loading></div>');let id=epoch;
  const head=btn('← Modify search','goHome();chooseMode(true);panel.scrollIntoView()')+'<h2>'+from+' → '+to+'</h2><small>RailRadar · '+esc(day)+' · Scheduled times in IST · All classes</small>';
  try{
  const r=await fetch('/api/trains?'+new URLSearchParams({from,to,date:day}),{signal:AbortSignal.timeout(12000)});
  const data=await r.json();if(epoch!==id)return;
  if(!r.ok||!Array.isArray(data.trains))throw Error(data.error||'Timetable unavailable.');
- view(head+(data.trains.length?data.trains.map(t=>card('<h3>'+esc(t.number)+' · '+esc(t.name)+'</h3><div class=row><div>'+esc(t.from)+'<br><strong>'+esc(t.departure||'—')+'</strong></div><small>'+(Number.isFinite(t.minutes)?duration(t.minutes):'')+'</small><div>'+esc(t.to)+'<br><strong>'+esc(t.arrival||'—')+(t.days?' +'+esc(t.days)+'d':'')+'</strong></div></div>')).join(''):card('No direct trains returned for this date.')))
+ const controls='<div class="flex journeyControls">'+btn('← Previous day','moveDay(-1)')+btn('Next day →','moveDay(1)')+btn('⇄ Reverse route','swap.click();railSearch()')+'</div>';
+ view(head+controls+(data.trains.length?'<div class="flex filters"><label>Train name or number<input id=filterText type=search placeholder="Search these results"></label><label>Sort by<select id=railOrder><option>Departure</option><option>Shortest journey</option><option>Train name</option></select></label></div><p id=railCount role=status></p><div id=railCards></div>':card('No direct trains returned for this date.')));
+ if(day<=date(0))document.querySelector('.journeyControls button').disabled=true;
+ if(!data.trains.length)return;
+ function renderRail(){
+ const needle=$('filterText').value.trim().toLowerCase();
+ const items=data.trains.filter(t=>(t.number+' '+t.name).toLowerCase().includes(needle));
+ items.sort((a,b)=>$('railOrder').selectedIndex===1?(a.minutes??Infinity)-(b.minutes??Infinity):$('railOrder').selectedIndex===2?String(a.name).localeCompare(String(b.name)):String(a.departure).localeCompare(String(b.departure)));
+ $('railCount').textContent=items.length+' of '+data.trains.length+' trains';
+ $('railCards').innerHTML=items.map(t=>card('<div class=flex><b class=trainNumber>'+esc(t.number)+'</b><h3>'+esc(t.name)+'</h3></div><div class=railLine><div><strong>'+esc(t.departure||'—')+'</strong><br>'+esc(t.from)+'</div><span>'+(Number.isFinite(t.minutes)?duration(t.minutes):'')+'</span><div><strong>'+esc(t.arrival||'—')+(t.days?' +'+esc(t.days)+'d':'')+'</strong><br>'+esc(t.to)+'</div></div>')).join('')||card('No matches. Try another train name or number.')
+ }
+ $('filterText').oninput=renderRail;$('railOrder').onchange=renderRail;renderRail();
  }catch(e){if(id===epoch)view(head+card('<p>'+esc(e instanceof SyntaxError?'Hosted API unavailable.':e.message)+'</p>'+btn('Retry','railSearch()')+btn('Explore demo routes','goHome(true);chooseMode(false)')))}
 }
-chooseMode(false);
+chooseMode(true);
 window.addEventListener('resize',()=>{if(realMode){plan.querySelector('.fields').style.gridTemplateColumns=innerWidth>950?'1fr 1fr 1fr':'';$('swap').style.left=innerWidth>950?'33%':''}});
 </script></html>
 
