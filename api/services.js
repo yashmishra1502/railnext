@@ -6,7 +6,11 @@ export default async function services(req,res){
  const valid=(x,r)=>typeof x==='string'&&r.test(x)
  const station=x=>valid(x,/^[A-Z0-9]{1,10}$/)
  const key=process.env.RAILRADAR_API_KEY?.trim()
+ if(op==='config')return res.json({data:{configured:Boolean(key)}})
  let path
+ if(op==='board'&&station(from))path='stations/'+from+'/live?hours=4'
+ if(op==='exceptions'&&['cancelled','diverted','rescheduled'].includes(q))path='trains/exceptions?type='+q
+ if(op==='directory')path='lookup/stations'
  if(op==='stations'&&valid(q,/^[a-zA-Z0-9 .-]{2,50}$/))path='lookup/search/stations?'+new URLSearchParams({q,limit:10})
  else if(valid(n,/^\d{4,6}$/)){
  const base='trains/'+n
@@ -23,7 +27,7 @@ export default async function services(req,res){
  if(!r.ok)return fail(r.status===429?429:502,({401:'API key rejected.',403:'Plan or key does not allow this lookup.',404:'No matching railway record.',429:'Request limit reached. Try later.'})[r.status]||'No result for these details.')
  const x=await r.json()
  if(!x.success||x.data==null)return fail(502,'No railway data returned.')
- if(!['live','seats','fare'].includes(op))res.setHeader('Cache-Control','public, s-maxage=900')
+ if(!['live','seats','fare','board','exceptions'].includes(op))res.setHeader('Cache-Control','public, s-maxage=900')
  return res.json({data:x.data})
  }catch{return fail(502,'RailRadar unavailable. Try again later.')}
 }

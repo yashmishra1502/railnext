@@ -121,13 +121,25 @@ details{padding:12px 0}summary{cursor:pointer;font-weight:650}
 @keyframes exitScreen{0%,48%{opacity:1}100%{visibility:hidden;opacity:0}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}#page{animation:none}}
 @media(max-width:700px){#bar{box-shadow:0 -6px 26px #14243812;backdrop-filter:blur(14px);padding-top:8px}#bar button{display:grid;gap:2px;font-size:11px}#bar button:before{font-size:19px;content:'⌂'}#bar button:nth-child(2):before{content:'⌖'}#bar button:nth-child(3):before{content:'▤'}#bar button:nth-child(4):before{content:'◷'}#bar button:nth-child(5):before{content:'☰'}nav.wrap{padding:0 12px}.tools button{overflow-wrap:anywhere}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#networkNote{margin:18px auto 0;padding:12px 16px;border-left:4px solid #ef792f;border-radius:6px;background:#ee852411;font-size:14px}
+#boardData h3{margin:16px 0}
+#pnrForm label{margin:12px 0}
+#pnrForm input[type=password]{letter-spacing:.12em}
+#pnrResult:empty{display:none}
+#drawer #links button{padding:9px 12px}
+#links small{margin-top:14px}
+#historyList:empty{display:none}
+#historyList button{min-width:fit-content;text-align:left}
+#historyList button small{font-weight:400}
+@media(min-width:951px){.tools button{transition:box-shadow .2s,transform .2s}.tools button:hover{box-shadow:0 8px 26px #18344e12}}
 </style>
 <div id=splash aria-hidden=true><div class=brand><span class=logo>R</span>Rail<b>Next</b></div></div><nav class=wrap><div class=navTools><button class=menuKey onclick="account()" aria-label="Open navigation" aria-controls="drawer">☰</button><div class=brand><span class=logo>R</span>Rail<b>Next</b></div></div><div class="row desktop"><button onclick="goHome()">Find trains</button><button onclick="goHome(true)">Popular routes</button><button onclick="stationFinder()">Stations</button></div><div class=navTools><button class=outline onclick="dashboard()">My trips</button></div></nav>
 <dialog id=drawer aria-label="RailNext navigation"><div class=row><div class=brand><span class=logo>R</span>Rail<b>Next</b></div><button onclick="this.closest('dialog').close()" aria-label="Close navigation">✕</button></div><div id=links></div></dialog><header><div class=wrap><div class=eyebrow>INDIA BY RAIL</div><h1>Every journey<br>starts <i>here.</i></h1></div></header>
 <main class=wrap><div id=landing><div class=panel id=panel><div class=tabs><button id=railTab onclick="chooseMode(true)">RailRadar</button><button id=demoTab class=active onclick="chooseMode(false)">Demo trains</button><button onclick="schedule()">Train schedule</button><button onclick="dashboard()">My trips</button></div>
 <form id=plan><div class=fields><label>From<input id=src list=cities required autocomplete=off value="New Delhi"><span id=sc></span></label><button type=button id=swap aria-label="Swap stations">⇄</button><label>To<input id=dst list=cities required autocomplete=off value="Mumbai"><span id=dc></span></label><label>Departure<input type=date id=when required><span id=weekday></span></label><label>Travel class<select id=cls><option>Sleeper</option><option selected>AC 3 Tier</option><option>AC 2 Tier</option><option>First AC</option></select><span>General quota</span></label></div><datalist id=cities></datalist>
 <div class=actions><button type=button class=chip onclick="pick(0)">Today</button><button type=button class=chip onclick="pick(1)">Tomorrow</button><button type=button class=chip onclick="pick(2)" id=later></button><small class=desktop>Demo schedules & fares</small><button class=go>Search trains　 →</button></div><p id=notice role=alert></p></form></div>
-<div id=quick></div><div id=historyList class=strip></div><div class="row section" id=section><h2 id=titleText>Popular routes</h2><button id=more>View all ↗</button><select hidden id=sorter aria-label="Sort trains"><option>Departure time</option><option>Lowest fare</option><option>Fastest first</option></select></div><div id=results></div>
+<div id=networkNote hidden role=status></div><div id=quick></div><div id=historyList class=strip></div><div class="row section" id=section><h2 id=titleText>Popular routes</h2><button id=more>View all ↗</button><select hidden id=sorter aria-label="Sort trains"><option>Departure time</option><option>Lowest fare</option><option>Fastest first</option></select></div><div id=results></div>
 </div><div id=page hidden></div><footer>RailNext · Independent design demo. RailRadar data depends on service access. Demo mode uses fictional data. No real reservations or payments. Unaffiliated with IRCTC and Indian Railways.</footer></main>
 <div id=bar></div><dialog id=box><div class=row><h2 id=heading></h2><button onclick="box.close()" aria-label=Close>✕</button></div><div id=bodyText></div></dialog>
 <script>
@@ -152,7 +164,7 @@ function originalPopular(){showRoutes(true);section.scrollIntoView()}
 function modal(title){heading.textContent=title;bodyText.replaceChildren();if(!box.open)box.showModal()}
 function para(v){let p=document.createElement('p');p.textContent=v;let price=v.match(/₹[0-9]+$/);if(price){p.textContent=v.slice(0,price.index);let amount=document.createElement('span');amount.className='cost';amount.textContent=price[0];p.append(amount)}bodyText.append(p)}
 function action(label,fn){let b=document.createElement('button');b.className='go';b.textContent=label;b.onclick=fn;bodyText.append(b)}
-function help(){modal('Plan your journey');para('Choose a city or enter its station code, then select a date and class. Explore Popular routes to see every supported pair. Both directions work.');para('This offline demo uses fictional train services. Saved journeys stay in this browser.');action('Explore routes',()=>{box.close();goHome(true)})}
+function help(){modal('Plan your journey');para('Choose a city or enter its station code, then select a date and class. Popular routes are shortcuts. Use Demo trains for sample bookings. Both directions work.');para('RailRadar requires provider access. Demo trains are fictional. Saved journeys stay in this browser.');action('Official services',official);action('Offline stations',directory)}
 let saved=[];try{saved=JSON.parse(localStorage.getItem('railnext2')||'[]')}catch{}
 function persist(){try{localStorage.setItem('railnext2',JSON.stringify(saved))}catch{para('Storage unavailable. Changes last for this session only.')}}
 const $=id=>document.getElementById(id), page=$('page'),landing=$('landing');
@@ -276,7 +288,8 @@ function account(){
  const drawer=$('drawer'),links=$('links');
  links.replaceChildren();
  for(const [title,items] of [
- ['EXPLORE',[['My dashboard',dashboard],['Train details & tracking',lookup],['Station explorer',()=>stationFinder()],['Rail map',()=>railMap()],['Connecting trains',via],['Smart search',smartSearch],['Railway services',official]]],
+ ['RAIL SERVICES',[['Station board',()=>stationBoard()],['Service changes',disruptions],['PNR enquiry',railPNR],['Offline stations',directory],['Official services',official]]],
+ ['EXPLORE',[['My dashboard',dashboard],['Train details & tracking',lookup],['Station explorer',()=>stationFinder()],['Rail map',()=>railMap()],['Connecting trains',via],['Smart search',smartSearch]]],
  ['TRAVEL KIT',[['Travel checklist',checklist],['Railway dictionary',dictionary]]],
  ['DEMO MODE',[['Demo booking',()=>{goHome();chooseMode(false);panel.scrollIntoView()}],['Demo bookings',trips],['Journey planner',planner],['Sample facilities',station],['Demo PNR',pnr]]],
  ['PERSONAL',[['Notifications ('+alerts.length+')',inbox],['Family profiles',family],['Google account',login]]],
@@ -308,7 +321,7 @@ async function railSearch(){
  const from=code(src.value),to=code(dst.value),day=when.value;
  if(!day||day<date(0)){notice.textContent='Choose today or a future date.';return}
  if(from===to||![from,to].every(x=>/^[A-Z0-9]{1,10}$/.test(x))){notice.textContent='Enter two different station codes.';return}
- view('<p role=status>Checking RailRadar…</p><div class=loading></div>');let id=epoch;
+ write('history',[{from,to,day},...storageList('history').filter(x=>x.from!==from||x.to!==to)].slice(0,6));view('<p role=status>Checking RailRadar…</p><div class=loading></div>');let id=epoch;
  const head=btn('← Modify search','goHome();chooseMode(true);panel.scrollIntoView()')+'<h2>'+from+' → '+to+'</h2><small>RailRadar · '+esc(day)+' · Scheduled times in IST · All classes</small>';
  try{
  const r=await fetch('/api/trains?'+new URLSearchParams({from,to,date:day}),{signal:AbortSignal.timeout(12000)});
@@ -355,7 +368,7 @@ function dashboard(){
 function profileEdit(){modal('Local profile');bodyText.innerHTML='<label>Nickname<input maxlength=26 id=nickname value="'+esc(read('nickname','Traveller'))+'"></label><label>Photo · up to 500 KB<input type=file id=photo accept="image/jpeg,image/png,image/webp"></label>';action('Save',async()=>{let f=$('photo').files[0];if(f&&(f.size>500000||!['image/png','image/jpeg','image/webp'].includes(f.type)))return para('Choose a smaller JPEG, PNG or WebP.');write('nickname',$('nickname').value.trim()||'Traveller');if(f){let r=new FileReader();r.onload=()=>{write('avatar',r.result);dashboard()};r.readAsDataURL(f)}else dashboard()});action('Remove photo',()=>{write('avatar','');dashboard()})}
 function companion(i){
  const a=storageList('journeys'),t=a[i];activeTrip=t;
- view(btn('← Dashboard','dashboard()')+card('<small>SAVED ITINERARY · NOT A TICKET</small><h2>'+esc(t.name)+'</h2><p>'+esc(t.day+' · '+t.a+' '+t.departure+' → '+t.b+' '+t.arrival)+'</p><div class=flex>'+btn('Track current run',"inspectTrain('"+t.number+"','live')")+btn('Share','shareTrip()')+btn('Weather',"weather('"+t.b+"')")+btn('Arrival reminder','wake()')+btn('Checklist','checklist()')+'</div>')+card('<label>States visited · comma separated<input id=states value="'+esc((t.states||[]).join(', '))+'"></label><div class=flex>'+btn(t.done?'Undo completion':'Mark travelled','completeTrip('+i+')')+btn('Remove journey','removeJourney('+i+')')+'</div>'))
+ view(btn('← Dashboard','dashboard()')+card('<small>SAVED ITINERARY · NOT A TICKET</small><h2>'+esc(t.name)+'</h2><p>'+esc(t.day+' · '+t.a+' '+t.departure+' → '+t.b+' '+t.arrival)+'</p><div class=flex>'+btn('Track current run',"inspectTrain('"+t.number+"','live')")+btn('Share','shareTrip()')+btn('Weather',"weather('"+t.b+"')")+btn('Arrival reminder','wake()')+btn('Calendar + 20 min alert','exportCalendar()')+btn('Checklist','checklist()')+'</div>')+card('<label>States visited · comma separated<input id=states value="'+esc((t.states||[]).join(', '))+'"></label><div class=flex>'+btn(t.done?'Undo completion':'Mark travelled','completeTrip('+i+')')+btn('Remove journey','removeJourney('+i+')')+'</div>'))
 }
 function completeTrip(i){let a=storageList('journeys');if(!a[i].done&&a[i].day>date(0))return alert('This journey is in the future.');a[i].done=!a[i].done;a[i].states=$('states').value.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);write('journeys',a);dashboard()}
 function removeJourney(i){let a=storageList('journeys');a.splice(i,1);write('journeys',a);dashboard()}
@@ -373,7 +386,7 @@ let stationRows=[],memo=new Map();
 async function stationsFor(q){
  q=q.trim().toUpperCase();
  if(!/^[A-Z0-9 .-]{2,50}$/.test(q))return [];
- if(memo.has(q))return memo.get(q);
+ if(memo.has(q))return memo.get(q);let hits=localStations(q);if(hits.length&&(!navigator.onLine||!hits.some(t=>t.code===q&&!t.lat)))return hits;
  let rows=await service('stations',{q});rows=rows.filter(x=>/^[A-Z0-9]{1,10}$/.test(x.code));memo.set(q,rows);return rows
 }
 for(let input of [src,dst]){
@@ -385,8 +398,8 @@ function stationFinder(code=''){
  modal('Station explorer');bodyText.innerHTML='<label>Station name, city or code<input id=stq placeholder="Gorakhpur or GKP" value="'+esc(code)+'"></label>'+btn('Find stations','findStations()')+'<div id=found></div>';
  $('stq').onkeydown=e=>{if(e.key==='Enter')findStations()};if(code)findStations();else showStations(offlineStations.slice(0,6),'Popular stations')
 }
-async function findStations(){let q=$('stq').value.trim(),el=$('found');if(q.length<2)return el.textContent='Type at least two letters.';el.textContent='Searching…';try{let rows=await stationsFor(q);if(el.isConnected)showStations(rows,'RailRadar results')}catch(e){if(el.isConnected)showStations(offlineStations.filter(t=>(t.code+' '+t.name).toLowerCase().includes(q.toLowerCase())),e.message+' Local matches only.')}}
-function showStations(rows,note){stationRows=rows;$('found').innerHTML='<p>'+esc(note)+'</p>'+rows.map((t,i)=>'<details><summary>'+esc(t.code+' · '+t.name)+'</summary><div class=flex>'+btn('From','useStation('+i+',0)')+btn('To','useStation('+i+',1)')+favBtn('favStation',t.code)+btn('Weather',"weather('"+t.code+"')")+btn('Nearby','nearby('+i+')')+btn('Map','stationMap('+i+')')+'</div></details>').join('')}
+async function findStations(){let q=$('stq').value.trim(),el=$('found');if(q.length<2)return el.textContent='Type at least two letters.';el.textContent='Searching…';try{let rows=await stationsFor(q);if(el.isConnected)showStations(rows,'RailRadar results')}catch(e){if(el.isConnected&&localStations(q).length)return showStations(localStations(q),'Downloaded stations');if(el.isConnected)showStations(offlineStations.filter(t=>(t.code+' '+t.name).toLowerCase().includes(q.toLowerCase())),e.message+' Local matches only.')}}
+function showStations(rows,note){stationRows=rows;$('found').innerHTML='<p>'+esc(note)+'</p>'+rows.map((t,i)=>'<details><summary>'+esc(t.code+' · '+t.name)+'</summary><div class=flex>'+btn('From','useStation('+i+',0)')+btn('To','useStation('+i+',1)')+favBtn('favStation',t.code)+btn('Weather',"weather('"+t.code+"')")+btn('Nearby','nearby('+i+')')+btn('Map','stationMap('+i+')')+btn('Station board',"stationBoard('"+t.code+"')")+'</div></details>').join('')}
 function useStation(i,to){goHome();chooseMode(true);(to?dst:src).value=stationRows[i].code;sync();panel.scrollIntoView()}
 function nearby(i){let t=stationRows[i],pool=[...new Map([...offlineStations,...stationRows].map(v=>[v.code,v])).values()];let pairs=pool.filter(v=>v.code!==t.code).map(v=>[v,111*Math.hypot(v.lat-t.lat,(v.lng-t.lng)*Math.cos(t.lat*Math.PI/180))]).filter(x=>x[1]<100).sort((a,b)=>a[1]-b[1]);showStations(pairs.map(([v,d])=>({...v,name:v.name+' · ~'+Math.round(d)+' km'})),'Within 100 km of '+t.code+' · approximate, from loaded stations only')}
 async function weather(code){
@@ -395,11 +408,11 @@ async function weather(code){
 }
 function stationMap(i){railMap([stationRows[i]])}
 function railMap(points=offlineStations){
- points=points.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));view(btn('← Home','goHome()')+'<h2>Station map</h2><small>Selected stations · tap a marker to explore</small><div id=mapPane></div><div class=flex id=mapLinks></div>');
+ points=points.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));view(btn('← Home','goHome()')+'<h2>Station map</h2><small>Tap a station to explore · dashed lines link stops, not actual track geometry</small><div id=mapPane></div><div class=flex id=mapLinks></div>');
  for(let t of points){let b=document.createElement('button');b.className='pill';b.textContent=t.code;b.onclick=()=>stationFinder(t.code);$('mapLinks').append(b)}
  if(!points.length||!window.L){$('mapPane').textContent='Map unavailable. Use the station list below.';return}
  const map=window.L.map('mapPane');window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
- let bounds=points.map(p=>[p.lat,p.lng]);map.fitBounds(bounds,{maxZoom:13,padding:[20,20]});points.forEach((t,i)=>window.L.circleMarker(bounds[i],{radius:8,color:'#153659',fillColor:'#ff732d',fillOpacity:1}).addTo(map).bindTooltip(esc(t.name)).on('click',()=>stationFinder(t.code)))
+ let bounds=points.map(p=>[p.lat,p.lng]);if(points.length>1&&points!==offlineStations&&points[0]===routeData[0])window.L.polyline(bounds,{color:'#e9601b',weight:3,dashArray:'6 7'}).addTo(map);map.fitBounds(bounds,{maxZoom:13,padding:[20,20]});points.forEach((t,i)=>window.L.circleMarker(bounds[i],{radius:8,color:'#153659',fillColor:'#ff732d',fillOpacity:1}).addTo(map).bindTooltip(esc(t.name)).on('click',()=>stationFinder(t.code)))
 }
 function lookup(){modal('Train details');bodyText.innerHTML='<label>Train number<input id=trainNum inputmode=numeric maxlength=6 placeholder="12919"></label>';action('Find train',()=>inspectTrain($('trainNum').value));action('Current run',()=>inspectTrain($('trainNum').value,'live'))}
 let routeData=[],detailTrip=null;
@@ -435,8 +448,8 @@ async function compareRailTrips(){
 }
 function quickMode(real){
  if(!real)return;
- $('quick').innerHTML='<div class=tools>'+[['⌖','Track train','lookup()'],['◉','Stations','stationFinder()'],['▤','My dashboard','dashboard()'],['↗','PNR & services','official()'],['✦','Smart search','smartSearch()'],['◎','Map','railMap()']].map(([i,v,f])=>btn('<b>'+i+'</b>'+v,f,'')).join('')+'</div>';
- $('historyList').hidden=true;
+ $('quick').innerHTML='<div class=tools>'+[['⌖','Track train','lookup()'],['◉','Stations','stationFinder()'],['▤','My dashboard','dashboard()'],['↗','PNR enquiry','railPNR()'],['✦','Smart search','smartSearch()'],['◎','Map','railMap()'],['⇅','Station board','stationBoard()'],['◷','Service changes','disruptions()'],['↗','Official services','official()'],['↓','Offline stations','directory()'],['⇄','Connections','via()'],['✓','Checklist','checklist()']].map(([i,v,f])=>btn('<b>'+i+'</b>'+v,f,'')).join('')+'</div>';
+ railHistory();
 }
 async function aiRoute(){
  if(!credential)return para('Sign in via Menu → Google account. AI access requires a configured provider.');
@@ -463,5 +476,87 @@ async function connect(){
  if(!pairs.length)el.textContent='No same-day transfer with 1–6 hours between trains. Try another hub.'
  }catch(e){el.textContent=e.message}
 }
+const stationBook=read('stationDirectory',{})
+const bookRows=()=>Object.entries(stationBook).filter(([c,n])=>/^[A-Z0-9]{1,10}$/.test(c)&&typeof n==='string')
+function localStations(q){
+ const search=q.trim().toUpperCase()
+ return bookRows().filter(([c,n])=>c.startsWith(search)||n.toUpperCase().includes(search)).slice(0,15).map(([code,name])=>offlineStations.find(t=>t.code===code)||{code,name})
+}
+function directory(){
+ modal('Offline stations')
+ para(bookRows().length+' stations downloaded. Your built-in favourites and popular stations stay available separately.')
+ action('Download or update directory',async()=>{
+ const p=document.createElement('p');bodyText.append(p);p.textContent='Downloading…'
+ try{const data=await service('directory');const pairs=Object.entries(data).filter(([c,n])=>/^[A-Z0-9]{1,10}$/.test(c)&&typeof n==='string')
+ if(!pairs.length)throw Error('Empty station list.')
+ const next=Object.fromEntries(pairs);localStorage.setItem('rn3stationDirectory',JSON.stringify(next));Object.keys(stationBook).forEach(k=>delete stationBook[k]);Object.assign(stationBook,next);p.textContent=pairs.length+' stations saved for offline search.'
+ }catch(e){p.textContent=e.message}
+ })
+ action('Search stations',()=>stationFinder())
+ action('Delete downloaded directory',()=>{write('stationDirectory',{});Object.keys(stationBook).forEach(k=>delete stationBook[k]);directory()})
+}
+function railPNR(){
+ modal('PNR enquiry')
+ bodyText.innerHTML='<p>Check your own reservation. Only passenger status, train, date and chart status are displayed.</p><form id=pnrForm autocomplete=off><label>10-digit PNR<input type=password autocomplete=off inputmode=numeric maxlength=10 required pattern="[0-9]{10}" id=pnrValue></label><label class=check><input type=checkbox required>I agree to send my PNR through RailNext to RailRadar for this lookup.</label><button class=go>Check status</button></form><p id=pnrResult role=status></p><a class=ext href="'+linksOut['PNR enquiry']+'" target=_blank rel=noreferrer>Official Indian Railways enquiry</a>'
+ const form=$('pnrForm'),output=$('pnrResult')
+ const clear=()=>{form.reset();output.textContent=''}
+ box.addEventListener('close',clear,{once:true})
+ form.onsubmit=async e=>{
+ e.preventDefault();const pnr=$('pnrValue').value;form.reset();output.textContent='Checking…'
+ try{const res=await fetch('/api/pnr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pnr,consent:true}),cache:'no-store'});const x=await res.json()
+ if(!box.open||!output.isConnected)return
+ output.textContent=res.ok?[x.train,x.date,x.chart,...x.statuses.map((v,i)=>'Passenger '+(i+1)+' · '+v)].join('\n'):x.error
+ }catch{output.textContent='Service unavailable. Use the official link below.'}
+ }
+}
+function stationBoard(c=''){
+ view(btn('← Home','goHome()')+'<h2>Station departures & arrivals</h2>'+card('<form id=boardForm class=flex><label>Station code<input id=boardCode list=cities required maxlength=10 value="'+esc(c||citiesMap[match(src.value)]||'GKP')+'"></label><button class=go>Show board</button></form><small>RailRadar · 4-hour lookahead · Verify platform at the station</small>')+'<div id=boardData aria-live=polite></div>')
+ $('boardForm').onsubmit=e=>{e.preventDefault();let code=$('boardCode').value.trim();feed('board',{from:citiesMap[match(code)]||code.toUpperCase()})}
+ if(c)$('boardForm').requestSubmit()
+}
+function disruptions(){
+ view(btn('← Home','goHome()')+'<h2>Service changes</h2><div class=flex>'+['cancelled','diverted','rescheduled'].map(k=>btn(k[0].toUpperCase()+k.slice(1),"feed('exceptions',{q:'"+k+"'})")).join('')+'</div><div id=boardData aria-live=polite></div>')
+ feed('exceptions',{q:'cancelled'})
+}
+let feedRequest=0
+async function feed(op,args){
+ const el=$('boardData'),seq=++feedRequest;el.innerHTML='<div class=loading></div>'
+ try{
+ const x=await service(op,args);if(!el.isConnected||seq!==feedRequest)return
+ const isBoard=op==='board'
+ if(!Array.isArray(x.trains))throw Error('No usable results received.')
+ el.innerHTML='<h3>'+esc(isBoard?x.station.name:args.q.toUpperCase())+' · '+x.trains.length+'</h3><label>Filter by name or number<input id=boardFilter type=search></label><div id=railFeed></div>'
+ const drawFeed=()=>{
+ const filter=$('boardFilter').value.toLowerCase().trim()
+ const list=x.trains.filter(t=>String((t.train?.number||t.trainNumber)+' '+(t.train?.name||t.trainName)).toLowerCase().includes(filter))
+ $('railFeed').innerHTML=list.map(t=>{
+ const n=String(t.train?.number||t.trainNumber),stop=t.stop||{},l=t.live||{}
+ return card('<span class=trainNumber>'+esc(n)+'</span><h3>'+esc(t.train?.name||t.trainName)+'</h3>'+(isBoard?'<div class=railLine><div>Scheduled arrival<br><strong>'+esc(stop.arrival||'—')+'</strong></div><span>PF '+esc(stop.platform||'—')+'</span><div>Scheduled departure<br><strong>'+esc(stop.departure||'—')+'</strong></div></div><p>'+esc(l.type||'Schedule only')+' · Delay '+esc(l.delayMinutes??'—')+' min</p>':'<p>'+esc(t.startDate)+' · '+esc(t.status)+'<br>'+esc(t.message||'')+'</p>')+(/^\d{4,6}$/.test(n)?btn('Train details',"inspectTrain('"+n+"')"):''))
+ }).join('')||card('No matching trains returned.')
+ }
+ $('boardFilter').oninput=drawFeed;drawFeed()
+ }catch(e){if(seq===feedRequest)el.innerHTML=card(esc(e.message)+' '+btn('Official services','official()'))}
+}
+function exportCalendar(){
+ const t=activeTrip,stamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
+ let start=Date.parse(t.day+'T'+t.departure+'+05:30'),end=Date.parse(t.day+'T'+t.arrival+'+05:30')+86400000*(Number(t.days)||0)
+ if(!Number.isFinite(start+end)||end<=start)return alert('Complete scheduled times required.')
+ const summary=('Train '+t.number+' '+t.a+' to '+t.b).replace(/[^a-zA-Z0-9 ]/g,'')
+ const file=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RailNext//Journeys//EN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@railnext','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(start),'DTEND:'+stamp(end),'SUMMARY:'+summary,'DESCRIPTION:Scheduled trip only. Verify all times before departure.','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER;RELATED=END:-PT20M','DESCRIPTION:Scheduled arrival in 20 minutes','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')
+ const a=document.createElement('a');a.download='RailNext-trip.ics';a.href=URL.createObjectURL(new Blob([file],{type:'text/calendar'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function restoreSearch(i){let x=storageList('history')[i];goHome();chooseMode(true);src.value=x.from;dst.value=x.to;when.value=x.day<date(0)?date(0):x.day;sync();panel.scrollIntoView()}
+function railHistory(){
+ let a=read('history',[]);$('historyList').hidden=!a.length;$('historyList').innerHTML=a.length?'<small>Recent searches</small>'+a.map((x,i)=>btn(esc(x.from+' → '+x.to)+'<small>'+esc(x.day)+'</small>','restoreSearch('+i+')')).join('')+btn('Clear',"write('history',[]);railHistory()"):''
+}
+function networkNote(){
+ const e=$('networkNote')
+ e.hidden=false
+ if(!navigator.onLine){e.textContent='Offline · Saved journeys, station downloads and travel tools are available.';return}
+ e.textContent='Checking timetable access…'
+ service('config').then(x=>{if(x.configured)e.hidden=true;else e.textContent='Timetable access unavailable · RailRadar key missing. Use official enquiry or Demo trains.'}).catch(()=>e.textContent='Could not check timetable access. Saved journeys remain available.')
+}
+window.addEventListener('online',networkNote);window.addEventListener('offline',networkNote)
+networkNote()
 </script></html>
 
