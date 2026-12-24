@@ -17,9 +17,9 @@ export default async function trains(req,res){
  if(!r.ok)return fail(502,'Timetable provider unavailable. Check API access.');
  const result=await r.json();
  if(!result.success||!Array.isArray(result.data?.trains))throw Error();
- const trains=result.data.trains.map(({train,from:a,to:b,duration})=>({
+ const trains=result.data.trains.map(({train,from:a,to:b,duration,distance})=>({
  number:train.number,name:train.name,from:a.name,to:b.name,departure:a.departure,arrival:b.arrival,
- days:Math.max(0,b.day-a.day)||0,minutes:duration
+ days:Math.max(0,b.day-a.day)||0,minutes:duration,distance:Number(distance)||0
  }));
  res.setHeader('Cache-Control','public, s-maxage=600');
  return res.json({trains})
