@@ -10,3 +10,6 @@ Never commit credentials. Test authentication, database isolation, provider limi
 
 ## Scope
 12 route pairs. Single-passenger fictional bookings, simulated tracking and refunds. Text tickets. Hindi coverage is partial. Connections are illustrative and transfer times are not checked. No cross-device seat locking. Font selection requires Google Fonts access for custom typefaces.
+
+## RailRadar timetable
+Set RAILRADAR_API_KEY only in server environment variables and redeploy. The public /api/trains endpoint uses the independent RailRadar schedule API. Configure host rate limits and provider quota before enabling. No real booking, tracking, availability, PNR or fares.
